@@ -1,5 +1,6 @@
 // Админка: работы, сайты, тексты и настройки. Всё хранится в Supabase
 import { DICT } from './i18n.js';
+import { fileName } from './data.js';
 const C = window.SITE_CONFIG || {}, BASE = (C.SUPABASE_URL || '').replace(/\/$/, ''), KEY = C.SUPABASE_ANON_KEY || '', BUCKET = 'portfolio', MAX = 50 * 1024 * 1024;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -99,7 +100,7 @@ async function media(type, files, cover, paths) {
 async function page(file, paths) { busy('Готовим скриншот…'); const p = await prepPage(file), dir = `sites/${rid()}`, a = `${dir}/page.webp`, b = `${dir}/thumb.webp`; busy('Загружаем скриншот…'); await upload(a, p.big); paths.push(a); await upload(b, p.small); paths.push(b); return { shot_url: pub(a), strip: { ...p.col, thumb: pub(b), long: p.long } }; }
 
 // ---------- кирпичики форм ----------
-const inp = (label, name, val = '', o = {}) => `<label>${label}${o.area ? `<textarea name="${name}" rows="${o.area}" maxlength="${o.max || 600}">${esc(val)}</textarea>` : `<input name="${name}" type="${o.type || 'text'}" maxlength="${o.max || 120}" value="${esc(val)}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} ${o.req ? 'required' : ''}>`}</label>`;
+const inp = (label, name, val = '', o = {}) => `<label>${label}${o.area ? `<textarea name="${name}" rows="${o.area}" maxlength="${o.max || 600}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''}>${esc(val)}</textarea>` : `<input name="${name}" type="${o.type || 'text'}" maxlength="${o.max || 120}" value="${esc(val)}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} ${o.req ? 'required' : ''}>`}</label>`;
 const pair = (label, name, r, o = {}) => `<div class="two">${inp(label, name, r[name], o)}${inp(label + ' (EN)', name + '_en', r[name + '_en'], { ...o, req: false })}</div>`;
 const sel = (label, name, list, v) => `<label>${label}<select name="${name}">${Object.entries(list).map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
 const check = (label, name, on) => `<label class="check"><input type="checkbox" name="${name}" ${on ? 'checked' : ''}> ${label}</label>`;
@@ -113,11 +114,11 @@ document.addEventListener('change', e => { if (e.target.type === 'file') { const
 // ---------- списки ----------
 async function load(t) { rows[t] = await api(`/rest/v1/${t}?select=*&order=sort.asc,created_at.desc`) || []; paint(t); }
 const thumb = (t, r) => { const u = t === 'sites' ? (r.strip && r.strip.thumb) || r.shot_url : r.type === 'video' ? r.poster_url : r.type === 'carousel' ? (r.slides || [])[0] : r.file_url; return u ? `<img src="${esc(u)}" alt="">` : 'нет кадра'; };
-const note = (t, r) => (t === 'sites' ? [r.url || 'без ссылки', !r.shot_url ? 'без скриншота на сайте не видно' : r.strip && r.strip.long ? 'вся страница' : 'только первый экран'] : [SEC[r.section] || 'раздел не выбран', TYPE[r.type], r.type === 'video' && !(r.strip && r.strip.strip) ? 'лента не собрана' : '']).concat(r.published ? '' : 'скрыто').filter(Boolean).join(', ');
+const note = (t, r) => (t === 'sites' ? [r.url || 'без ссылки', !r.shot_url ? 'без скриншота на сайте не видно' : r.strip && r.strip.long ? 'вся страница' : 'только первый экран'] : [SEC[r.section] || 'раздел не выбран', TYPE[r.type], r.type === 'video' && !(r.strip && r.strip.strip) ? 'лента не собрана' : '', r.task ? '' : 'нет описания']).concat(r.published ? '' : 'скрыто').filter(Boolean).join(', ');
 function paint(t) {
   const el = $(`#${t}-list`), R = rows[t]; if (!R.length) { el.innerHTML = `<li class="empty">${t === 'sites' ? 'Сайтов пока нет. Добавьте первый выше.' : 'Работ пока нет. Загрузите первую выше.'}</li>`; return; }
   el.innerHTML = R.map((r, i) => `<li class="item ${r.published ? '' : 'off'}" data-id="${esc(r.id)}"><button class="grab" type="button" aria-label="Перетащить" tabindex="-1"><i></i><i></i><i></i></button><div class="th">${thumb(t, r)}</div>
-    <div class="meta"><b>${esc(r.title)}</b><span>${esc(note(t, r))}</span></div>
+    <div class="meta">${!r.title || (t === 'works' && fileName(r.title)) ? '<b class="no">Без названия</b>' : `<b>${esc(r.title)}</b>`}<span>${esc(note(t, r))}</span></div>
     <div class="acts"><button class="btn sm" type="button" data-a="edit" aria-expanded="false">Изменить</button>
     ${t === 'works' ? `<button class="btn ghost sm" type="button" data-a="feat" aria-pressed="${!!r.featured}">${r.featured ? 'В избранном' : 'В избранное'}</button>` : ''}
     <button class="btn ghost sm" type="button" data-a="show">${r.published ? 'Скрыть' : 'Показать'}</button>
@@ -129,9 +130,10 @@ const topSort = t => rows[t].length ? Math.min(...rows[t].map(r => r.sort)) - 1 
 
 const colorBox = r => { const s = r.strip || {}; return `<fieldset><legend>Цвета</legend>${check('Брать из картинки', 'autocol', !s.auto)}<div class="two">${inp('Фон', 'bg', s.bg || '#222222', { type: 'color' })}${r.type ? inp('Буквы', 'ink', s.ink || '#ffffff', { type: 'color' }) : ''}</div></fieldset>`; };
 const applyColor = (s, v, f) => { s = { ...(s || {}) }; if (f.elements.autocol.checked) { if (s.auto) { Object.assign(s, s.auto); delete s.auto; } } else { s.auto ||= { bg: s.bg || '', ink: s.ink || '' }; s.bg = v.bg; if (v.ink) s.ink = v.ink; } return s; };
+const ABOUT = 'Коротко о проекте', ABOUT_O = { area: 2, max: 200, ph: 'Одна фраза: что это и для кого' };
 const FORM = {
-  works: r => `${pair('Название, одно-три слова', 'title', r, { max: 60, req: true })}<div class="two">${sel('Раздел', 'section', SEC, r.section)}${inp('Инструменты', 'tools', r.tools)}</div>
-    ${pair('Задача', 'task', r, { area: 3 })}${pair('Идея', 'solution', r, { area: 3 })}${pair('Результат, если известен', 'result', r, { area: 2 })}
+  works: r => `${pair('Название, одно-три слова', 'title', { title: fileName(r.title) ? '' : r.title, title_en: fileName(r.title_en) ? '' : r.title_en }, { max: 60 })}${pair(ABOUT, 'task', r, ABOUT_O)}<div class="two">${sel('Раздел', 'section', SEC, r.section)}${inp('Инструменты', 'tools', r.tools)}</div>
+    ${pair('Идея, если хочется рассказать', 'solution', r, { area: 3 })}${pair('Результат, если известен', 'result', r, { area: 2 })}
     <div class="two">${file(r.type === 'video' ? 'Заменить видео' : r.type === 'carousel' ? 'Заменить слайды' : 'Заменить картинку', 'media', r.type === 'video' ? VID : IMG, r.type === 'carousel')}${r.type === 'video' ? file('Заменить обложку', 'cover', IMG) : ''}</div>${colorBox(r)}`,
   sites: r => `${pair('Название, одно-три слова', 'title', r, { max: 60, req: true })}${inp('Ссылка', 'url', r.url, { type: 'url', max: 300, ph: 'https://' })}${pair('Описание, одна-две фразы', 'description', r, { area: 3 })}${file('Заменить скриншот', 'shot', IMG)}${colorBox(r)}`
 };
@@ -175,16 +177,16 @@ function newWork(type = 'video', keepSec) {
   was = type;
   wf.innerHTML = `<h2>Новая работа</h2><div class="two">${sel('Что загружаем', 'type', TYPE, type)}${sel('Куда поставить', 'section', SEC, keepSec || home(type))}</div>
     ${file(type === 'video' ? 'Перетащите видео сюда или нажмите: mp4, до 50 МБ' : type === 'carousel' ? 'Перетащите слайды сюда или нажмите' : 'Перетащите картинки сюда или нажмите', 'media', type === 'video' ? VID : IMG, true)}
-    <p class="hint">${type === 'carousel' ? 'Слайды встанут по имени файла: 1, 2, 3.' : 'Можно выбрать сразу несколько: каждый файл станет отдельной работой, название возьмём из имени файла.'}</p>
-    ${pair('Название, одно-три слова', 'title', {}, { max: 60 })}${type === 'video' ? file('Своя обложка (если не выбрать, возьмём первый кадр)', 'cover', IMG) : ''}${check('Показать в «Избранном»: крупный разворот в начале, до шести работ', 'featured')}
+    <p class="hint">${type === 'carousel' ? 'Слайды встанут по имени файла: 1, 2, 3.' : 'Можно выбрать сразу несколько: каждый файл станет отдельной работой. Название и описание тогда впишите им потом, в списке ниже.'}</p>
+    ${pair('Название, одно-три слова', 'title', {}, { max: 60 })}${pair(ABOUT, 'task', {}, ABOUT_O)}${type === 'video' ? file('Своя обложка (если не выбрать, возьмём первый кадр)', 'cover', IMG) : ''}${check('Показать в «Избранном»: крупный разворот в начале, до шести работ', 'featured')}
     <div class="end"><button class="btn" type="submit">Загрузить</button></div>`;
 }
 wf.addEventListener('change', e => { if (e.target.name === 'type') { const s = wf.elements.section.value; newWork(e.target.value, s === home(was) ? null : s); } });
 wf.addEventListener('submit', guard(wf, async () => {
   const v = val(wf), files = pick(wf, 'media').sort((a, b) => a.name.localeCompare(b.name, 'ru', { numeric: true })), feat = wf.elements.featured.checked; if (!files.length) throw new Error('Выберите файл.');
-  const packs = v.type === 'carousel' ? [files] : files.map(f => [f]), clean = n => n.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 60) || 'Без названия';
-  for (let i = 0; i < packs.length; i++) { const paths = []; try { const m = await media(v.type, packs[i], packs.length === 1 ? pick(wf, 'cover')[0] : null, paths); busy('Сохраняем…'); await insert('works', { type: v.type, section: v.section, featured: feat, title: packs.length === 1 && v.title ? v.title : clean(packs[i][0].name), title_en: packs.length === 1 ? v.title_en : '', description: '', published: true, sort: topSort('works'), paths, ...m }); await load('works'); } catch (e) { await removeFiles(paths); throw e; } }
-  newWork(v.type, v.section); ok(packs.length > 1 ? `Готово. Новых работ на сайте: ${packs.length}. Поправьте им названия в списке ниже.` : 'Готово: работа уже на сайте.');
+  const packs = v.type === 'carousel' ? [files] : files.map(f => [f]), one = packs.length === 1;
+  for (let i = 0; i < packs.length; i++) { const paths = []; try { const m = await media(v.type, packs[i], packs.length === 1 ? pick(wf, 'cover')[0] : null, paths); busy('Сохраняем…'); await insert('works', { type: v.type, section: v.section, featured: feat, title: one ? v.title : '', title_en: one ? v.title_en : '', task: one ? v.task : '', task_en: one ? v.task_en : '', description: '', published: true, sort: topSort('works'), paths, ...m }); await load('works'); } catch (e) { await removeFiles(paths); throw e; } }
+  newWork(v.type, v.section); ok(packs.length > 1 ? `Готово. Новых работ на сайте: ${packs.length}. Впишите им названия в списке ниже.` : v.title ? 'Готово: работа уже на сайте.' : 'Работа уже на сайте. Название пустое: его можно вписать в списке ниже.');
 }));
 
 // ---------- новый сайт ----------
@@ -202,7 +204,7 @@ const T = [['Первый экран', { 'h1.a': 'Заголовок, перва
   ['Меню', { 'nav.selected': 'Избранное', 'nav.video': 'ИИ-видео', 'nav.motion': 'Моушн', 'nav.commercial': 'Реклама', 'nav.sites': 'Сайты', 'nav.experimental': 'Эксперименты', 'nav.about': 'Обо мне', 'nav.contact': 'Контакт' }],
   ['Обо мне', { 'about.big': 'Крупный текст', 'about.p': 'Обычный текст', 'about.l1': 'Пункт 1', 'about.d1': 'Пункт 1: пояснение', 'about.l2': 'Пункт 2', 'about.d2': 'Пункт 2: пояснение', 'about.l3': 'Пункт 3', 'about.d3': 'Пункт 3: пояснение', 'about.l4': 'Пункт 4', 'about.d4': 'Пункт 4: пояснение' }],
   ['Контакт', { 'contact.k': 'Крупная надпись', 'contact.p': 'Текст рядом с кнопкой', 'contact.b': 'Кнопка' }],
-  ['Страница работы', { 'open': 'Кнопка «Открыть»', 'site': 'Кнопка у сайта', 'task': 'Задача', 'idea': 'Идея', 'result': 'Результат', 'format': 'Формат', 'made': 'Инструменты', 'next': 'Дальше', 'back': 'Все работы' }],
+  ['Страница работы', { 'open': 'Кнопка «Открыть»', 'site': 'Кнопка у сайта', 'idea': 'Идея', 'result': 'Результат', 'format': 'Формат', 'made': 'Инструменты', 'next': 'Дальше', 'back': 'Все работы' }],
   ['Вкладка браузера', { 'title': 'Заголовок вкладки', 'desc': 'Описание страницы' }]];
 const tf = $('#p-texts');
 function paintTexts() {
