@@ -35,6 +35,11 @@
   .half{display:block;min-height:0}.half .main{min-height:0;height:auto;aspect-ratio:max(var(--r),.72)}.half .sp-r{gap:20px;padding-bottom:28px}.sp-band{height:72px;margin-block:0}.half .sp-k{font-size:34vw}
 }
 
+/* цвет и переходы разделов */
+main>section{position:relative}.tone,#sites{background:var(--bg);color:var(--ink)}.tone.sec,#sites{padding-bottom:var(--sec)}#commercial.tone{padding-bottom:0}
+.cut{position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:32svh;pointer-events:none;overflow:hidden;z-index:4}.cut i{position:absolute;top:0;bottom:0;background:var(--bg);transform:scaleY(0);transform-origin:50% 100%}
+.stroll{grid-column:1/-1;width:calc(100% + var(--pad)*2);margin:0 calc(var(--pad)*-1);height:clamp(220px,44svh,440px)}
+
 /* зоотроп: барабан с кадрами работ */
 .dr{height:calc(var(--n)*105svh + 60svh);position:relative}.dr-pin{position:sticky;top:0;height:100svh;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none}.dr-pin.drag{cursor:grabbing}
 .dr-pin>canvas{position:absolute;inset:0;height:100%}
@@ -99,7 +104,7 @@ body:has(.demo:not([hidden])) .dr-w{bottom:30px}
 .row.drag{cursor:grabbing;scroll-snap-type:none}.row.drag a{pointer-events:none}.row:focus-visible{outline-offset:-3px}
 
 /* обо мне */
-.about{padding:var(--sec) var(--pad);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--pad);row-gap:clamp(40px,6vw,96px)}
+.about{padding:var(--sec) var(--pad) 0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--pad);row-gap:clamp(40px,6vw,96px)}
 .about-big{grid-column:1/-1;font-weight:800;font-size:clamp(34px,6vw,112px);line-height:1;font-variation-settings:"wdth" 78;text-wrap:balance}
 .about-p{grid-column:1/span 5;font-size:clamp(18px,1.4vw,22px)}
 .about dl{grid-column:7/-1;display:grid;grid-template-columns:1fr 1fr;gap:28px var(--pad)}.about dt{font-weight:800;font-size:clamp(18px,1.4vw,22px)}.about dd{color:var(--mut)}
