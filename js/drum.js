@@ -68,7 +68,7 @@ export function drum(root, works) {
   // ---------- барабан: что и в каком порядке на нём стоит ----------
   let panels = [], R = 2, st = [];
   function ring() {
-    const G = .055, base = o => Math.max(3, Math.round(3.4 / o.r)); let m = 1; const len = q => items.reduce((n, o) => n + base(o) * q * (o.r + G), 0); while (len(m) < 11 && m < 8) m++;
+    const G = .055, base = o => Math.max(3, Math.round(3.4 / o.r)); let m = 1; const len = q => items.reduce((n, o) => n + base(o) * q * (o.r + G), 0); while (len(m) < (phone ? 11 : 17) && m < 9) m++;
     const C = len(m); R = C / (2 * Math.PI); panels = []; st = []; let x = 0;
     items.forEach(o => { const n = base(o) * m, mid = Math.floor(n / 2); for (let j = 0; j < n; j++) { const c = (x + o.r / 2) / R; panels.push({ o, j: j - mid, ang: c, arc: o.r / R, main: j === mid }); if (j === mid) st.push(c); x += o.r + G; } });
   }
@@ -117,11 +117,11 @@ export function drum(root, works) {
 
     // место под крупный кадр: от шапки до подписи
     const asp = W / H, ph = W < 760, pt = ph ? 76 : Math.min(84, H * .11), pb = Math.max(pt + 90, (A.top || H * .7) - (ph ? 22 : 30)), px = ph ? 16 : W * .06, k = Math.min((W - px * 2) / A.r, pb - pt), zo = 2.5, w1 = 2 * zo / F / H, bh = k * w1, bw = bh * A.r, by = (H / 2 - (pt + pb) / 2) * w1;
-    const D = F / (2 * (ph ? .34 : .44)) + op * 1.15, cy = (H / 2 - (pt + pb) / 2) / (H / 2);
+    const D = F / (2 * (ph ? .34 : .5)) + op * (ph ? 1.1 : .7), cy = (H / 2 - (pt + pb) / 2) / (H / 2);
     hit.style.transform = `translate(${((W - k * A.r) / 2).toFixed(1)}px,${((pt + pb) / 2 - k / 2).toFixed(1)}px)`; hit.style.width = (k * A.r).toFixed(1) + 'px'; hit.style.height = k.toFixed(1) + 'px'; hit.style.visibility = op > .8 ? 'visible' : 'hidden';
 
     gl.clearColor(m[0] / 255, m[1] / 255, m[2] / 255, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform1f(U.R, R); gl.uniform1f(U.D, D); gl.uniform1f(U.tilt, (ph ? .2 : .17) + ty0 * .07); gl.uniform1f(U.f, F); gl.uniform1f(U.asp, asp); gl.uniform1f(U.offy, cy); gl.uniform1f(U.zo, zo); gl.uniform3f(U.g, m[0] / 255, m[1] / 255, m[2] / 255); gl.uniform1f(U.dim, 1 - op * .42); gl.uniform4f(U.box, 0, by, bw, bh);
+    gl.uniform1f(U.R, R); gl.uniform1f(U.D, D); gl.uniform1f(U.tilt, (ph ? .2 : .17) + ty0 * .07); gl.uniform1f(U.f, F); gl.uniform1f(U.asp, asp); gl.uniform1f(U.offy, cy); gl.uniform1f(U.zo, zo); gl.uniform3f(U.g, m[0] / 255, m[1] / 255, m[2] / 255); gl.uniform1f(U.dim, 1 - op * .26); gl.uniform4f(U.box, 0, by, bw, bh);
     const hi = op > .02 || Math.abs(u - near) < .5 ? big(A, now) : null;
     panels.forEach(p => {
       const main = p.main && p.o === A, e = main ? op : 0; if (!p.o.tex && !(main && hi && e > .02)) return; const th = p.ang - rot - tx0 * .05;
