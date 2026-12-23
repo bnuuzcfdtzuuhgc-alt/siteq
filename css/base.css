@@ -1,5 +1,6 @@
 @font-face{font-family:"Science Gothic";src:url(../fonts/sg-latin.woff2) format("woff2");font-weight:400 900;font-stretch:50% 200%;font-display:swap;unicode-range:U+0020-007E,U+00A0,U+00A9,U+00AB,U+00B7,U+00BB,U+00D7,U+2013,U+2014,U+2018-201E,U+2026}
 @font-face{font-family:"Science Gothic";src:url(../fonts/sg-cyrillic.woff2) format("woff2");font-weight:400 900;font-stretch:50% 200%;font-display:swap;unicode-range:U+0401,U+0410-044F,U+0451,U+2116}
+@font-face{font-family:"Science Gothic";src:url(../fonts/sg-ext.woff2) format("woff2");font-weight:400 900;font-stretch:50% 200%;font-display:swap;unicode-range:U+00A1-00A8,U+00AA,U+00AC-00B6,U+00B8-00BA,U+00BC-00D6,U+00D8-017F,U+1E9E,U+20AC}
 :root{color-scheme:dark;--bg:#161616;--ink:#f3f3ef;--mut:#a5a5a0;--hair:#3a3a38;--acc:#ffd400;--on-acc:#111;--pad:clamp(16px,2.8vw,44px);--hdr:64px;--sec:clamp(96px,15vw,220px)}
 :root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#111;--mut:#5c5c58;--hair:#d9d9d5}
 *,*::before,*::after{box-sizing:border-box}

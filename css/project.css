@@ -8,10 +8,10 @@
 .pr-ctl{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;margin-top:12px}
 .pr-seek{height:72px;cursor:ew-resize;touch-action:none}.pr-seek canvas{height:100%}.pr-ctl .btn{height:72px}
 .pr-text{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:36px var(--pad);padding:clamp(48px,7vw,110px) 0}
-.pr-text .facts{grid-column:1/span 7;font-size:clamp(20px,1.9vw,30px);line-height:1.35;gap:32px}.pr-text .meta{grid-column:9/-1;font-size:17px;gap:16px;align-content:start}
+.pr-say{grid-column:1/span 7;display:grid;gap:36px;align-content:start}.pr-say .lead{font-size:clamp(26px,3vw,52px);line-height:1.12;font-variation-settings:"wdth" 86}.pr-text .facts{font-size:clamp(20px,1.9vw,30px);line-height:1.35;gap:32px}.pr-text .meta{grid-column:9/-1;font-size:17px;gap:16px;align-content:start}
 .pr-phases{display:grid;grid-template-columns:repeat(7,1fr);margin:0 calc(var(--pad)*-1)}.pr-phases canvas{aspect-ratio:var(--r);height:auto}
 .pr-slides{margin-top:clamp(16px,2.5vw,36px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
 .pr-next{display:block;margin:0 calc(var(--pad)*-1);padding:clamp(28px,4vw,64px) var(--pad) 0;background:var(--g);color:var(--gi);text-decoration:none}
 .pr-nl{font-weight:700}.pr-nk{font-size:clamp(64px,18vw,260px)}.pr-next canvas{height:clamp(90px,16vw,220px);margin:16px calc(var(--pad)*-1) 0;width:calc(100% + var(--pad)*2)}
-@media(max-width:760px){.pr-ctl{grid-template-columns:96px minmax(0,1fr)}.pr-ctl .btn{padding:0;height:56px}.pr-seek{height:56px}.pr-text .facts,.pr-text .meta{grid-column:1/-1}.pr-phases{grid-template-columns:repeat(4,1fr)}.pr-phases canvas:nth-child(n+5){display:none}}
+@media(max-width:760px){.pr-ctl{grid-template-columns:96px minmax(0,1fr)}.pr-ctl .btn{padding:0;height:56px}.pr-seek{height:56px}.pr-say,.pr-text .meta{grid-column:1/-1}.pr-phases{grid-template-columns:repeat(4,1fr)}.pr-phases canvas:nth-child(n+5){display:none}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
