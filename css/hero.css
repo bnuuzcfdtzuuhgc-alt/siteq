@@ -1,0 +1,22 @@
+.hero{position:relative;height:100svh;min-height:560px;padding:var(--hdr) var(--pad) 0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto;overflow:hidden}
+.strip{position:relative;margin:0 calc(var(--pad)*-1);min-height:0;cursor:ew-resize;touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none}
+.strip canvas{position:absolute;inset:0;height:100%}
+.strip:focus-visible{outline-offset:-6px}
+.hero-line{grid-area:1/1/4/2;position:relative;z-index:2;margin-left:calc(-1px - var(--pad));width:2px;background:var(--acc);pointer-events:none;will-change:transform}
+:root:not(.ready) .hero-line{animation:seek 1.3s ease-in-out infinite alternate} /* пока грузятся работы, бегунок ходит по экрану */
+@keyframes seek{to{transform:translateX(calc(100vw - 2px))}}
+.strip,.hero-row,.hero h1,.hero-foot{grid-column:1}.strip{grid-row:1}.hero-row{grid-row:2}.hero h1{grid-row:3}.hero-foot{grid-row:4}
+.hero-row{position:relative;margin:0 calc(var(--pad)*-1);height:42px;font-size:15px;line-height:42px}
+.hero-tag{position:absolute;left:0;font-weight:700;padding:0 0 0 var(--pad);white-space:nowrap}
+.hero-hint{position:absolute;right:var(--pad);color:var(--mut);background:var(--bg);transition:opacity .4s}.touched .hero-hint{opacity:0}
+.hero-hint .tc{display:none}
+@media(hover:none){.hero-hint .hv{display:none}.hero-hint .tc{display:inline}}
+.hero h1{margin:0}.hero h1 .k{font-size:clamp(54px,18.5svh,210px);line-height:.8;padding-bottom:.045em}
+.hero h1>span:not(.k){display:block;font-weight:800;font-size:clamp(40px,9vw,140px);line-height:.9;white-space:nowrap}
+.hero-foot{display:flex;align-items:center;gap:12px;padding:22px 0 24px}
+.hero-foot p{max-width:46ch;margin-right:auto;line-height:1.4}
+@media(max-width:760px){
+  .hero h1 .k{font-size:clamp(64px,25vw,130px)}
+  .hero-foot{flex-wrap:wrap;gap:10px;padding:16px 0 20px}.hero-foot p{flex:1 0 100%;margin-bottom:6px}.hero-foot .btn{flex:1 1 0;padding:0 10px;white-space:nowrap}
+  .hero-row{height:36px;line-height:36px;font-size:14px}
+}
