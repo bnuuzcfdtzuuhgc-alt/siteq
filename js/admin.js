@@ -205,7 +205,7 @@ const T = [['Первый экран', { 'h1.a': 'Заголовок, перва
   ['Обо мне', { 'about.big': 'Крупный текст', 'about.p': 'Обычный текст', 'about.l1': 'Пункт 1', 'about.d1': 'Пункт 1: пояснение', 'about.l2': 'Пункт 2', 'about.d2': 'Пункт 2: пояснение', 'about.l3': 'Пункт 3', 'about.d3': 'Пункт 3: пояснение', 'about.l4': 'Пункт 4', 'about.d4': 'Пункт 4: пояснение' }],
   ['Контакт', { 'contact.k': 'Крупная надпись', 'contact.p': 'Текст рядом с кнопкой', 'contact.b': 'Кнопка' }],
   ['Страница работы', { 'open': 'Кнопка «Открыть»', 'site': 'Кнопка у сайта', 'idea': 'Идея', 'result': 'Результат', 'format': 'Формат', 'made': 'Инструменты', 'next': 'Дальше', 'back': 'Все работы' }],
-  ['Загрузка и вкладка', { 'pre': 'Слова при загрузке, через пробел', 'title': 'Заголовок вкладки', 'desc': 'Описание страницы' }]];
+  ['Вкладка браузера', { 'title': 'Заголовок вкладки', 'desc': 'Описание страницы' }]];
 const tf = $('#p-texts');
 function paintTexts() {
   const o = settings.texts || {}; tf.innerHTML = `<p class="hint">Меняйте прямо здесь. Если стереть поле, вернётся исходный текст.</p>` + T.map(([g, m], i) => `<details class="card" ${i ? '' : 'open'}><summary>${g}</summary>${Object.entries(m).map(([k, n]) => { const big = (DICT.ru[k] || '').length > 42; return `<div class="two">${['ru', 'en'].map(l => inp(l === 'ru' ? n : 'По-английски', `${l}|${k}`, (o[l] || {})[k] || DICT[l][k], big ? { area: 3 } : { max: 200 })).join('')}</div>`; }).join('')}</details>`).join('') + '<div class="end stick"><button class="btn" type="submit">Сохранить тексты</button></div>';
