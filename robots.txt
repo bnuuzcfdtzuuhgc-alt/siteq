@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://aicrafts.vercel.app/sitemap.xml
+Sitemap: https://siteq-green.vercel.app/sitemap.xml
