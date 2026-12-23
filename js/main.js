@@ -4,7 +4,8 @@ import { hero } from './hero.js';
 import { load, SECTIONS, slug, DEMO, TG, http } from './data.js';
 import { sites as sitesOf } from './sites.js';
 import { theme as paintTheme0 } from './film.js';
-import { selected, bars, wall, cases, row, onFrame, through, still, ask } from './works.js';
+import { drum } from './drum.js';
+import { bars, wall, cases, row, onFrame, through, still, ask } from './works.js';
 import { show, hide, isOpen, dlg } from './project.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 if (DEMO) $('.demo').hidden = false;
@@ -53,9 +54,9 @@ hero(works, go);
 // разделы: появляются, только если в них есть работы
 const make = { video: bars, motion: wall, commercial: cases, experimental: row };
 const heads = [], build = () => {
-  const feat = sorted.filter(w => w.featured).slice(0, 6), pick = feat.length ? feat : works.slice(0, 3);
+  const feat = sorted.filter(w => w.featured), pick = (feat.length > 2 ? feat : sorted).slice(0, 8); // отмечено меньше трёх — на барабане все
   const part = (id, list, fn) => { if (off.has(id)) list = []; const s = $('#' + id), b = $('.body', s); b.replaceChildren(); s.hidden = !list.length; $$(`[data-nav="${id}"]`).forEach(a => { a.hidden = !list.length; }); if (list.length) fn(b, list); };
-  part('selected', pick, selected); SECTIONS.forEach(id => part(id, works.filter(w => w.section === id), make[id])); part('sites', sites, sitesOf);
+  part('selected', pick, drum); SECTIONS.forEach(id => part(id, works.filter(w => w.section === id), make[id])); part('sites', sites, sitesOf);
 }; build(); if ($('#selected').hidden) $('.skip').href = '#contact';
 $$('.sec-k,.contact-k').forEach(e => { const k = new KLine(e, L.t(e.dataset.k)); heads.push([k, e.dataset.k]); let v = null; onFrame(() => { const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return false; const q = through(e); if (v != null && Math.abs(q - v) < .002) return false; v = q; k.p = q; k.draw(); return false; }); if (!still) e.addEventListener('pointermove', ev => { const r = e.getBoundingClientRect(); k.p = (ev.clientX - r.left) / r.width; k.draw(); }); });
 L.on(() => { heads.forEach(([k, id]) => k.set(L.t(id))); if (isOpen()) show(bySlug.get(location.hash.slice(1)), sorted); });

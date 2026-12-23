@@ -10,7 +10,7 @@ export const h = (tag, attrs = {}, ...kids) => { const e = document.createElemen
 // тексты работ на двух языках: при смене языка обновляются на месте
 const binds = new Set();
 export const tx = (el, fn) => { el.textContent = fn(); binds.add([el, fn]); return el; };
-const kx = (line, fn) => { binds.add([line, fn]); return line; };
+export const kx = (line, fn) => { binds.add([line, fn]); return line; };
 L.on(() => binds.forEach(b => { const [o, fn] = b, el = o.el || o; if (!el.isConnected) { binds.delete(b); return; } o.el ? o.set(fn()) : o.textContent = fn(); }));
 
 // цвет текста на фоне работы: берём её краску, если читается, иначе чёрный или белый

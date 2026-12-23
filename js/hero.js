@@ -10,7 +10,8 @@ export function hero(works, go) {
   const ka = new KLine(root.querySelector('[data-k="h1.a"]'), L.t('h1.a')), kb = new KLine(root.querySelector('[data-k="h1.b"]'), L.t('h1.b'));
   L.on(() => { ka.set(L.t('h1.a')); kb.set(L.t('h1.b')); st.paint(); });
   let films = [];
-  let p = still ? .3 : .06, q = .3, open = still ? 1 : 0, t0 = 0, mode = 'intro', dir = 1, idleAt = 0, raf = 0, last = 0, info = null, name = null, slow = 16, lag = 0;
+  const held = () => document.documentElement.classList.contains('pre-hold'), after = held(); // прелоадер ещё на экране
+  let p = still || after ? .3 : .06, q = .3, open = still ? 1 : 0, t0 = 0, mode = 'intro', dir = 1, idleAt = 0, raf = 0, last = 0, info = null, name = null, slow = 16, lag = 0, drawn = false;
   const st = stage(cv, (c, w, h) => {
     info = paintStrip(c, w, h, films, p, open, { maxShare: w < 700 ? .72 : .6 }); if (!info) return;
     const x = (info.px).toFixed(1); line.style.transform = `translate3d(${x}px,0,0)`;
@@ -20,12 +21,12 @@ export function hero(works, go) {
     ka.p = kb.p = p; ka.draw(); kb.draw();
   }, { max: 1.75 });
   const set = list => { films = (list.length >= 3 ? [...list.filter(w => w.featured), ...list.filter(w => !w.featured)].slice(0, 10) : [...list, ...filler().slice(0, 9 - list.length)]).map(filmOf); films.forEach(f => { f.subs.add(() => { if (!raf) st.paint(); }); f.prepare(); }); st.paint(); };
-  set(works);
+  set(works); Promise.race([Promise.all(films.slice(0, 5).map(f => f.prepare())), new Promise(r => setTimeout(r, 1800))]).then(() => { drawn = false; dispatchEvent(new Event('aic-hero')); });
 
   function tick(now) {
     raf = 0; if (!st.on) return; const dt = Math.min(50, now - last || 16); last = now;
     slow = slow * .95 + dt * .05; if (slow > 26 && ++lag === 40) st.limit(1); // слабая машина: рисуем вдвое меньше точек
-    if (mode === 'intro') { t0 ||= now; const k = Math.min(1, (now - t0) / 1500); open = ease(k); p = .06 + .24 * ease(k); if (k === 1) { mode = 'drift'; } }
+    if (mode === 'intro') { t0 ||= now; if (held()) { t0 = 0; last = 0; raf = requestAnimationFrame(tick); if (!drawn) { drawn = true; st.paint(); } return; } const k = Math.min(1, (now - t0) / 1500); open = ease(k); if (!after) p = .06 + .24 * ease(k); if (k === 1) { mode = 'drift'; } }
     else if (mode === 'drift') { p += dir * dt / 95000; if (p > .97) dir = -1; if (p < .03) dir = 1; }
     else { p += (q - p) * (1 - Math.pow(.86, dt / 16)); if (idleAt && now > idleAt && Math.abs(q - p) < .002) { idleAt = 0; if (!still) mode = 'drift'; } }
     st.paint(); if (mode !== 'hand' || idleAt || Math.abs(q - p) > .0004) raf = requestAnimationFrame(tick);
