@@ -35,6 +35,19 @@
   .half{display:block;min-height:0}.half .main{min-height:0;height:auto;aspect-ratio:max(var(--r),.72)}.half .sp-r{gap:20px;padding-bottom:28px}.sp-band{height:72px;margin-block:0}.half .sp-k{font-size:34vw}
 }
 
+/* зоотроп: барабан с кадрами работ */
+.dr{height:calc(var(--n)*105svh + 60svh);position:relative}.dr-pin{position:sticky;top:0;height:100svh;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none}.dr-pin.drag{cursor:grabbing}
+.dr-pin>canvas{position:absolute;inset:0;height:100%}
+.dr-line{position:absolute;top:0;bottom:0;left:calc(50% - 1px);width:2px;pointer-events:none}
+.dr-hit{position:absolute;left:0;top:0;visibility:hidden;cursor:pointer}
+.dr-w{position:absolute;inset:auto 0 0;padding:0 var(--pad) clamp(18px,2.6vw,36px);color:var(--gi);opacity:0;visibility:hidden}.dr-w :focus-visible{outline-color:var(--gi)}
+body:has(.demo:not([hidden])) .dr-w{bottom:30px}
+.dr-k{font-size:min(15vw,23svh);line-height:.82;padding-bottom:.15em}
+.dr-row{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 32px;margin-top:clamp(10px,1.4vw,20px)}.dr-row .lead{max-width:44ch;font-size:clamp(18px,1.6vw,26px)}.dr-row .btn{flex:none}
+.dr-jump{position:absolute;z-index:3;left:var(--pad)}.dr-jump a{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-height:520px) and (min-width:761px){.dr-w{display:grid;grid-template-columns:46vw 1fr;align-items:end;gap:24px}.dr-row{margin:0;justify-content:flex-end}.dr-row .lead{font-size:16px}}
+@media(max-width:760px){.dr{height:calc(var(--n)*92svh + 50svh)}.dr-k{font-size:min(25vw,17svh)}.dr-row{display:block}.dr-row .btn{margin-top:16px;width:100%}}
+
 /* ии-видео: ленты */
 #video .body{margin:0 calc(var(--pad)*-1);display:flex;flex-direction:column;height:max(calc(92svh - var(--hdr)),calc(var(--n)*70px + 420px));gap:4px}
 #video li{flex:1 1 0;min-height:0;transition:flex-grow .55s cubic-bezier(.2,.8,.2,1)}#video li.on{flex-grow:7}
