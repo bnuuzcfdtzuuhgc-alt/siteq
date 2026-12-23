@@ -4,9 +4,10 @@
 
 ## Запуск
 
-1. Supabase → SQL Editor → New query: вставить `portfolio.sql`, нажать Run. Один раз.
-2. Залить все файлы в репозиторий вместо старых. Vercel обновит сайт сам, настройки сборки не нужны.
-3. Открыть `/admin`, войти тем же email и добавить работы.
+1. Supabase → SQL Editor → New query: вставить `portfolio.sql`, внизу вписать свой email, нажать Run. Один раз.
+2. Supabase → Authentication → Users → Add user → Create new user: тот же email, пароль, галочка Auto Confirm User.
+3. Залить все файлы в репозиторий вместо старых. Vercel обновит сайт сам, настройки сборки не нужны.
+4. Открыть `/admin`, войти тем же email и добавить работы.
 
 Пока база пустая, на сайте видны первый экран, «Обо мне» и контакт. Разделы появляются вместе с работами. Как всё выглядит наполненным: `/?demo`.
 
@@ -35,8 +36,8 @@
     js/project.js     страница работы (адрес вида /#w-…)
     js/scenes.js      рисованные сцены для первого экрана и режима ?demo
     js/admin.js       логика админки
-    portfolio.sql     поля и настройки в базе
-    security.sql      ограничения хранилища (по желанию)
+    portfolio.sql     вся база с нуля: таблицы, права, хранилище
+    security.sql      для старой базы, в новой не нужен
 
 Сменится домен: поправьте `index.html` (canonical, og), `robots.txt`, `sitemap.xml`. Сменится Supabase: `config.js`, политика безопасности в `vercel.json`, строка preconnect в `index.html`.
 
